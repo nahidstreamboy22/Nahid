@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      @media (max-width: 1179px) {
+        html { background: #070708; }
+      }
+    </style>
+    <script>
+      (function () {
+        var LAYOUT = 1180;
+        var baseDpr = window.devicePixelRatio || 1;
+        function fit() {
+          var pinch = window.visualViewport && window.visualViewport.scale ? window.visualViewport.scale : 1;
+          if (pinch > 1.01) return;
+          var zoom = (window.devicePixelRatio || 1) / baseDpr;
+          if (zoom < 0.2 || zoom > 6) zoom = 1;
+          var w = window.innerWidth * (zoom > 1.01 ? zoom : 1);
+          if (zoom <= 1.01 && document.documentElement.clientWidth) w = Math.min(w, document.documentElement.clientWidth);
+          var html = document.documentElement;
+          if (w >= LAYOUT) html.style.zoom = "";
+          else html.style.zoom = String(w / LAYOUT);
+        }
+        fit();
+        window.addEventListener("resize", fit);
+      })();
+    </script>
+    <title>Solana Swap API &amp; Router</title>
+    <meta name="description" content="Solana swap API and Solana router demo: quote and build token swaps across Pump.fun, Meteora, and Raydium. An alternative to Jupiter and Titan via Vybe." />
+    <meta name="keywords" content="Solana swap API, Solana router, swap quote, Vybe API, DEX routing, SPL token, Token-2022, Jupiter, Titan" />
+    <meta name="author" content="Vybe Network" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f0f12" />
+    <link rel="canonical" href="https://solana-swap-api.vybenetwork.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vybe Network" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://solana-swap-api.vybenetwork.com/" />
+    <meta property="og:title" content="Solana Swap API &amp; Router" />
+    <meta property="og:description" content="Solana swap API and Solana router demo: quote and build token swaps across Pump.fun, Meteora, and Raydium. An alternative to Jupiter and Titan via Vybe." />
+    <meta property="og:image" content="https://solana-swap-api.vybenetwork.com/solana-swap-api-app.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="Solana Swap API &amp; Router app powered by Vybe API" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@Vybe_Network" />
+    <meta name="twitter:creator" content="@Vybe_Network" />
+    <meta name="twitter:title" content="Solana Swap API &amp; Router" />
+    <meta name="twitter:description" content="Solana swap API and Solana router demo: quote and build token swaps across Pump.fun, Meteora, and Raydium. An alternative to Jupiter and Titan via Vybe." />
+    <meta name="twitter:image" content="https://solana-swap-api.vybenetwork.com/solana-swap-api-app.jpg" />
+    <meta name="twitter:image:alt" content="Solana Swap API &amp; Router app powered by Vybe API" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="vybe-demo-shell.css?v=20" />
+    <link rel="stylesheet" href="app.css?v=37" />
+      <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Solana Swap API & Router",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Web",
+          "url": "https://solana-swap-api.vybenetwork.com/",
+          "description": "Solana swap API and Solana router demo: quote and build token swaps across Pump.fun, Meteora, and Raydium. An alternative to Jupiter and Titan via Vybe.",
+          "provider": {
+            "@type": "Organization",
+            "name": "Vybe Network",
+            "url": "https://vybe.fyi/"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What does a swap quote return?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Quoted output, the route, and price impact for the pair and amount you enter, before you sign."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I get a Vybe API key?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Generate an API key on Vybe. Build Swap starts on the Developer plan, the lowest paid tier."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is Build Swap on the free plan?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Developer is the lowest plan that includes Build Swap. The Free plan does not."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="container">
+      <header class="page-masthead" aria-label="About and resources">
+        <div class="page-masthead__head">
+          <div class="page-masthead__title-block">
+            <div class="page-masthead__eyebrow">
+              <span class="page-masthead__logo">Vybe</span>
+              <span class="page-masthead__pill">Trading API</span>
+            </div>
+            <h1 class="page-masthead__title">
+              Solana <span class="page-masthead__title-accent">Swap API &amp; Router</span>
+            </h1>
+            <p class="page-masthead__description">
+              Solana swap API and Solana router demo: quote and build token swaps across Pump.fun, Meteora, and Raydium. An alternative to Jupiter and Titan via Vybe.
+            </p>
+          </div>
+          <div class="page-masthead__visual" aria-hidden="true">
+            <img src="/solana-swap-api-demo-app.png" alt="Solana Swap API and Router demo screenshot showing quote routing across Pump.fun, Meteora, and Raydium" width="300" height="301" loading="lazy" decoding="async" />
+          </div>
+        </div>
+        <nav class="page-masthead__nav" aria-label="Documentation and community links">
+          <div class="page-masthead__nav-row page-masthead__nav-row--primary">
+            <div class="page-masthead__nav-cluster">
+              <div class="page-masthead__group page-masthead__group--repo">
+                <span class="page-masthead__label">Repository</span>
+                <div class="page-masthead__btns">
+                  <a class="page-masthead__btn page-masthead__btn--github" href="https://github.com/vybenetwork/solana-swap-api" target="_blank" rel="noopener noreferrer">
+                    <span class="page-masthead__btn-icon page-masthead__btn-icon--github" aria-hidden="true"></span>
+                    Clone this repo
+                  </a>
+                </div>
+              </div>
+              <div class="page-masthead__group">
+                <span class="page-masthead__label">Guides</span>
+                <div class="page-masthead__btns">
+                  <a class="page-masthead__btn page-masthead__btn--docs" href="https://docs.vybenetwork.com/docs/swap-overview" target="_blank" rel="noopener noreferrer">
+                    <span class="page-masthead__btn-icon page-masthead__btn-icon--docs" aria-hidden="true"></span>
+                    <span class="page-masthead__btn-text"><span class="page-masthead__btn-prefix">Docs:</span> Swap Overview</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="page-masthead__group page-masthead__group--endpoints">
+              <span class="page-masthead__label">Main Endpoint Used</span>
+              <div class="page-masthead__btns">
+                <a class="page-masthead__btn page-masthead__btn--api" href="https://docs.vybenetwork.com/reference/do_swap_proxy" target="_blank" rel="noopener noreferrer">
+                  <span class="page-masthead__btn-icon page-masthead__btn-icon--endpoint" aria-hidden="true"></span>
+                  <span class="page-masthead__btn-text"><span class="page-masthead__btn-prefix">Docs:</span> Build Swap Transaction API</span>
+                </a>
+              </div>
+            </div>
+            <div class="page-masthead__group page-masthead__group--apikey">
+              <span class="page-masthead__label">API Key</span>
+              <div class="page-masthead__btns">
+                <a class="page-masthead__btn page-masthead__btn--key" href="https://vybe.fyi/api-pricing?utm_source=swap-router&amp;utm_medium=referral" target="_blank" rel="noopener noreferrer">
+                  <span class="page-masthead__btn-icon page-masthead__btn-icon--key" aria-hidden="true"></span>
+                  Get your API key
+                </a>
+              </div>
+            </div>
+            <div class="page-masthead__group page-masthead__group--community">
+              <span class="page-masthead__label">Community</span>
+              <div class="page-masthead__btns">
+                <a class="page-masthead__btn page-masthead__btn--social" href="https://x.com/Vybe_Network" target="_blank" rel="noopener noreferrer">
+                  <span class="page-masthead__btn-icon page-masthead__btn-icon--x" aria-hidden="true"></span>
+                  Follow us on X
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--social" href="https://t.me/VybeNetwork_Official" target="_blank" rel="noopener noreferrer">
+                  <span class="page-masthead__btn-icon page-masthead__btn-icon--telegram" aria-hidden="true"></span>
+                  Telegram
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="page-masthead__nav-row page-masthead__nav-row--secondary-endpoints">
+            <div class="page-masthead__group page-masthead__group--secondary-endpoints">
+              <span class="page-masthead__label">Secondary Endpoints Used</span>
+              <div class="page-masthead__btns page-masthead__btns--secondary-endpoints">
+                <a class="page-masthead__btn page-masthead__btn--api" href="https://docs.vybenetwork.com/reference/get_swap_quote_proxy" target="_blank" rel="noopener noreferrer">
+                  <span class="page-masthead__btn-icon page-masthead__btn-icon--endpoint" aria-hidden="true"></span>
+                  <span class="page-masthead__btn-text"><span class="page-masthead__btn-prefix">Docs:</span> Swap Quote API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--api" href="https://docs.vybenetwork.com/reference/get_token_details_v4" target="_blank" rel="noopener noreferrer">
+                  <span class="page-masthead__btn-icon page-masthead__btn-icon--endpoint" aria-hidden="true"></span>
+                  <span class="page-masthead__btn-text"><span class="page-masthead__btn-prefix">Docs:</span> Token Details API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--api" href="https://docs.vybenetwork.com/reference/get_trade_data_program_v4" target="_blank" rel="noopener noreferrer">
+                  <span class="page-masthead__btn-icon page-masthead__btn-icon--endpoint" aria-hidden="true"></span>
+                  <span class="page-masthead__btn-text"><span class="page-masthead__btn-prefix">Docs:</span> Token Trade History API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--api" href="https://docs.vybenetwork.com/reference/get_known_program_accounts_v4" target="_blank" rel="noopener noreferrer">
+                  <span class="page-masthead__btn-icon page-masthead__btn-icon--endpoint" aria-hidden="true"></span>
+                  <span class="page-masthead__btn-text"><span class="page-masthead__btn-prefix">Docs:</span> Labeled Programs API</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="page-masthead__nav-row page-masthead__nav-row--related">
+            <div class="page-masthead__group page-masthead__group--related">
+              <span class="page-masthead__label">Other Related API Demos</span>
+              <div class="page-masthead__btns page-masthead__btns--related">
+                <a class="page-masthead__btn page-masthead__btn--demo page-masthead__btn--demo-token" href="https://solana-token-metadata-api.vybenetwork.com/">
+                  <span class="page-masthead__demo-preview" aria-hidden="true">
+                    <img
+                      src="https://solana-token-metadata-api.vybenetwork.com/solana-token-stats-metadata-api-273x144.jpg"
+                      alt="Preview of the Solana Token Metadata API demo by Vybe Network"
+                      width="91"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="page-masthead__btn-text">Token Metadata API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--demo page-masthead__btn--demo-ohlc" href="https://solana-ohlc-api.vybenetwork.com/">
+                  <span class="page-masthead__demo-preview" aria-hidden="true">
+                    <img
+                      src="https://solana-ohlc-api.vybenetwork.com/solana-ohlc-candlestick-data-api-273x144.jpg"
+                      alt="Preview of the Solana OHLC Candles API demo by Vybe Network"
+                      width="91"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="page-masthead__btn-text">OHLC Candles API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--demo page-masthead__btn--demo-trades" href="https://solana-trades-api.vybenetwork.com/">
+                  <span class="page-masthead__demo-preview" aria-hidden="true">
+                    <img
+                      src="https://solana-trades-api.vybenetwork.com/solana-historical-trade-data-api-273x144.jpg"
+                      alt="Preview of the Solana Historical Trades API demo by Vybe Network"
+                      width="91"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="page-masthead__btn-text">Historical Trades API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--demo page-masthead__btn--demo-wallet" href="https://solana-trader-pnl-api.vybenetwork.com/">
+                  <span class="page-masthead__demo-preview" aria-hidden="true">
+                    <img
+                      src="https://solana-trader-pnl-api.vybenetwork.com/solana-wallet-pnl-profit-and-loss-api-app-273x144.jpg"
+                      alt="Preview of the Solana Trader PnL API demo by Vybe Network"
+                      width="91"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="page-masthead__btn-text">Trader PnL API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--demo page-masthead__btn--demo-holders" href="https://solana-top-holders-api.vybenetwork.com/">
+                  <span class="page-masthead__demo-preview" aria-hidden="true">
+                    <img
+                      src="https://solana-top-holders-api.vybenetwork.com/solana-top-token-holders-and-whales-api-app-273x144.jpg"
+                      alt="Preview of the Solana Top Holders API demo by Vybe Network"
+                      width="91"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="page-masthead__btn-text">Top Holders API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--demo page-masthead__btn--demo-traders" href="https://solana-top-traders-api.vybenetwork.com/">
+                  <span class="page-masthead__demo-preview" aria-hidden="true">
+                    <img
+                      src="https://solana-top-traders-api.vybenetwork.com/solana-top-traders-wallets-and-tokens-api-app-273x144.jpg"
+                      alt="Preview of the Solana Top Traders API demo by Vybe Network"
+                      width="91"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="page-masthead__btn-text">Top Traders API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--demo page-masthead__btn--demo-balances" href="https://solana-balances-api.vybenetwork.com/">
+                  <span class="page-masthead__demo-preview" aria-hidden="true">
+                    <img
+                      src="https://solana-balances-api.vybenetwork.com/solana-wallet-balances-api-273x144.jpg"
+                      alt="Preview of the Solana Wallet Balances API demo by Vybe Network"
+                      width="91"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="page-masthead__btn-text">Wallet Balances API</span>
+                </a>
+                <a class="page-masthead__btn page-masthead__btn--demo page-masthead__btn--demo-defi" href="https://solana-defi-positions-api.vybenetwork.com/">
+                  <span class="page-masthead__demo-preview" aria-hidden="true">
+                    <img
+                      src="https://solana-defi-positions-api.vybenetwork.com/solana-defi-positions-api-273x144.jpg"
+                      alt="Preview of the Solana DeFi Positions API demo by Vybe Network"
+                      width="91"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="page-masthead__btn-text">DeFi Positions API</span>
+                </a>
+                                <a class="page-masthead__btn page-masthead__btn--demo page-masthead__btn--demo-pyth" href="https://solana-pyth-api.vybenetwork.com/">
+                  <span class="page-masthead__demo-preview" aria-hidden="true">
+                    <img
+                      src="https://solana-pyth-api.vybenetwork.com/solana-pyth-api-273x144.jpg"
+                      alt="Preview of the Solana Pyth Oracle API demo by Vybe Network"
+                      width="91"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="page-masthead__btn-text">Pyth Oracle API</span>
+                </a>
+</div>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <section class="seo-answer" aria-labelledby="swapAnswerTitle">
+        <p class="seo-answer__eyebrow"><span>Vybe</span><span class="seo-answer__pill">Swap routes</span></p>
+        <div class="seo-answer__top">
+          <div class="seo-answer__intro">
+            <h2 id="swapAnswerTitle">Quote and build a Solana token swap</h2>
+            <p>Free demo of the swap endpoints. Enter two tokens and it quotes the swap, then builds the transaction for the route you keep on Pump.fun or Raydium.</p>
+            <p>Wallet balances fill the token list. Route discovery reads recent trades, and a missing trades response falls back to Jupiter. You can compare those routes before you sign, then keep the route you want. A free API key on Vybe is enough to start. Paid plans raise the rate limit.</p>
+            <a class="page-masthead__btn page-masthead__btn--key" href="https://vybe.fyi/api-pricing?utm_source=swap-router&amp;utm_medium=referral">
+              <span class="page-masthead__btn-icon page-masthead__btn-icon--key" aria-hidden="true"></span>
+              Generate a free API key
+            </a>
+          </div>
+          <aside class="seo-answer__endpoints" aria-label="Endpoints Used">
+            <h3><svg class="seo-answer__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/></svg>Endpoints Used:</h3>
+            <ul>
+          <li><span>Build Swap Transaction API</span> <code>POST /v4/trading/swap</code></li>
+          <li><span>Swap Quote API</span> <code>GET /v4/trading/swap-quote</code></li>
+          <li><span>Token Details API</span> <code>GET /v4/tokens/{mintAddress}</code></li>
+          <li><span>Token Trade History API</span> <code>GET /v4/trades</code></li>
+          <li><span>Labeled Programs API</span> <code>GET /v4/programs/labeled-program-accounts</code></li>
+            </ul>
+          </aside>
+        </div>
+        <ul class="seo-answer__cards">
+        <li class="seo-answer__card seo-answer__card--price">
+          <h3><svg class="seo-answer__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l5-5 3.5 3.5L20 7"/><path d="M14 7h6v6"/></svg>Swap quote</h3>
+          <p>Quoted amount, route, and price impact for the pair and size you enter.</p>
+        </li>
+        <li class="seo-answer__card seo-answer__card--candles">
+          <h3><svg class="seo-answer__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="M7 8h3v6H7z"/><path d="M17 4v16"/><path d="M14 11h3v5h-3z"/></svg>Built swap</h3>
+          <p>A transaction for the route you keep, ready for the wallet to sign.</p>
+        </li>
+        <li class="seo-answer__card seo-answer__card--history">
+          <h3><svg class="seo-answer__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>Wallet balances</h3>
+          <p>SPL balances for the connected wallet, used to pick what you sell.</p>
+        </li>
+        <li class="seo-answer__card seo-answer__card--product">
+          <h3><svg class="seo-answer__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h5"/><path d="M10 13h6"/><path d="M10 17h4"/></svg>Route discovery</h3>
+          <p>Recent trades for the pair. A missing response falls back to Jupiter.</p>
+        </li>
+        </ul>
+        <div class="seo-answer__faq">
+          <p class="seo-answer__label">Also answered here</p>
+          <div class="seo-answer__faq-grid">
+          <article>
+            <h3>What does a swap quote return?</h3>
+            <p>Quoted output, the route, and price impact for the pair and amount you enter, before you sign.</p>
+          </article>
+          <article>
+            <h3>How do I get a Vybe API key?</h3>
+            <p><a href="https://vybe.fyi/api-pricing?utm_source=swap-router&amp;utm_medium=referral">Generate an API key on Vybe</a>. Build Swap starts on the Developer plan, the lowest paid tier.</p>
+          </article>
+          <article>
+            <h3>Is Build Swap on the free plan?</h3>
+            <p>No. <a href="https://vybe.fyi/api-pricing?utm_source=swap-router&amp;utm_medium=referral">Developer</a> is the lowest plan that includes Build Swap. The Free plan does not.</p>
+          </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-card section-card--swap panel swap-hero" id="swapSection">
+        <div class="section-header">
+          <span class="section-header__marker" aria-hidden="true"></span>
+          <h2 class="section-header__title">Swap Quote &amp; Build</h2>
+          <div class="section-loading swap-quote-loading" id="swapQuoteLoading" hidden aria-hidden="true">
+            <span class="loading-spinner"></span>
+            <span class="loading-text">Quoting…</span>
+          </div>
+          <span class="section-error swap-widget-error" id="swapQuoteError" hidden aria-hidden="true"></span>
+          <span class="section-warning swap-widget-warning" id="swapQuoteWarning" hidden aria-hidden="true" role="status"></span>
+        </div>
+        <div class="section-lede meta">
+          Get a swap quote from the Vybe Trading API, review routing and price impact, then build &amp; sign in your wallet. This demo does not broadcast.
+        </div>
+
+        <div class="swap-hero-layout">
+          <div class="swap-hero-col swap-hero-col--widget">
+        <div class="swap-widget">
+          <section class="swap-wallet-execution" id="swapWalletExecution">
+            <div class="swap-wallet-execution-heading">Wallet &amp; execution</div>
+            <div class="swap-advanced-grid">
+              <label class="swap-adv-field swap-adv-field--wallet">
+                <span class="swap-adv-label-row">
+                  <span class="label-icon field-icon icon-user swap-adv-label-icon" aria-hidden="true"></span>
+                  <span>Wallet</span>
+                </span>
+                <div class="swap-wallet-field-control">
+                  <input type="text" id="swapWalletAddress" placeholder="Signer / account address" autocomplete="off" />
+                  <div class="swap-wallet-field-sign" id="swapWalletSignRow" hidden>
+                    <div class="swap-wallet-field-tray" id="swapWalletTray">
+                      <button type="button" id="swapConnectWalletBtn" class="swap-wallet-field-connect swap-btn-3d">
+                        <span class="swap-wallet-field-connect__icon swap-wallet-field-connect__icon--wallet" id="swapConnectWalletBtnIcon" aria-hidden="true"></span>
+                        <span class="swap-wallet-field-connect__text" id="swapConnectWalletBtnText">Connect wallet</span>
+                      </button>
+                      <button type="button" class="swap-wallet-field-total-usd swap-btn-3d" id="swapWalletTotalUsd" hidden aria-label="Wallet balance — open sell token picker">
+                        <span class="swap-wallet-field-total-usd__val" id="swapWalletTotalUsdVal">—</span>
+                        <span class="swap-wallet-field-total-usd__popup-icon" aria-hidden="true"></span>
+                      </button>
+                      <button type="button" id="swapDisconnectWalletBtn" class="swap-wallet-field-disconnect swap-btn-3d" hidden>
+                        <span class="swap-wallet-field-disconnect__icon" aria-hidden="true"></span>
+                        <span class="swap-wallet-field-disconnect__text">Disconnect</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </label>
+            </div>
+            <div class="swap-router-switch-wrap">
+              <div class="swap-adv-label-row swap-router-switch-label">
+                <span class="label-icon field-icon icon-grid swap-adv-label-icon" aria-hidden="true"></span>
+                <span>Router</span>
+              </div>
+              <input type="hidden" id="swapRouter" value="vybe" />
+              <div class="swap-mode-switch swap-router-switch" id="swapRouterSwitch" role="tablist" aria-label="Router">
+                <button type="button" class="swap-mode-switch__btn swap-mode-switch__btn--active" id="swapRouterVybe" role="tab" aria-selected="true" data-router="vybe"><img class="swap-router-switch__icon swap-router-switch__icon--vybe" src="/favicon.svg" alt="Vybe Network logo" width="22" height="22" decoding="async" />Vybe</button>
+                <button type="button" class="swap-mode-switch__btn" id="swapRouterJupiter" role="tab" aria-selected="false" data-router="jupiter"><img class="swap-router-switch__icon swap-router-switch__icon--jupiter" src="/images/jupiter-logo.png" alt="Jupiter aggregator logo" width="18" height="18" decoding="async" />Jupiter</button>
+                <button type="button" class="swap-mode-switch__btn" id="swapRouterTitan" role="tab" aria-selected="false" data-router="titan"><img class="swap-router-switch__icon swap-router-switch__icon--titan" src="/images/titan-logo.png" alt="Titan aggregator logo" width="18" height="18" decoding="async" />Titan</button>
+              </div>
+              <div class="swap-router-fallback-row swap-router-fallback-row--locked" id="swapVybeFallbackRow">
+                <span class="swap-router-fallback-row__label" id="swapRouterFallbackLabel">Fallback to Jupiter or Titan if Vybe cannot find routes</span>
+                <label class="swap-pill-switch swap-router-fallback-row--locked" id="swapRouterFallbackSwitch" title="Router fallback is enabled">
+                  <input type="checkbox" id="swapVybeFallback" class="swap-pill-switch__input" checked disabled />
+                  <span class="swap-pill-switch__track" aria-hidden="true"><span class="swap-pill-switch__thumb"></span></span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <div id="swapStandardFlow">
+          <div class="swap-sides">
+            <div class="swap-side swap-side--sell">
+              <div class="swap-side-label-row">
+                <span class="swap-side-label">Sell <span class="swap-side-label-token" id="swapSellLabelToken">Solana</span></span>
+                <div class="swap-sell-pct-btns" id="swapSellPctBtns">
+                  <button type="button" class="swap-paste-ca swap-sell-pct-btn" data-sell-pct="25">25%</button>
+                  <button type="button" class="swap-paste-ca swap-sell-pct-btn" data-sell-pct="50">50%</button>
+                  <button type="button" class="swap-paste-ca swap-sell-pct-btn" data-sell-pct-max="true" data-sell-pct="100">100%</button>
+                </div>
+              </div>
+              <div class="swap-side-body">
+                <button type="button" class="swap-token-chip" id="swapInputTokenBtn" aria-label="Input token">
+                  <span class="swap-token-chip-icon routing-token-dot routing-token-dot--sol" id="swapInputTokenIcon" aria-hidden="true"></span>
+                  <span class="swap-token-chip-symbol" id="swapInputSymbol">SOL</span>
+                  <span class="swap-token-chip-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="swap-side-changes" id="swapSellChanges" aria-live="polite"></div>
+                <div class="swap-amount-field">
+                  <div class="swap-amount-display swap-out-readout" id="swapAmountDisplay" aria-hidden="true"></div>
+                  <input type="text" inputmode="decimal" id="swapAmount" class="swap-amount-input" value="0.05" placeholder="0.00" title="Amount to sell" autocomplete="off" spellcheck="false" />
+                </div>
+                <span class="swap-fiat" id="swapSellFiat">—</span>
+              </div>
+              <input type="text" id="swapInputMint" class="swap-mint-field" value="11111111111111111111111111111111" autocomplete="off" spellcheck="false" title="Input mint" hidden />
+            </div>
+
+            <button type="button" class="swap-flip-fab" id="swapFlipBtn" aria-label="Flip sell and buy mints" title="Flip tokens">
+              <svg class="swap-flip-fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 16V4M7 4L3 8M7 4l4 4M17 8v12M17 20l4-4M17 20l-4-4" />
+              </svg>
+            </button>
+
+            <div class="swap-side swap-side--buy">
+              <div class="swap-side-label-row">
+                <span class="swap-side-label">Buy <span class="swap-side-label-token" id="swapBuyLabelToken">Bonk</span></span>
+                <button type="button" class="swap-paste-ca" id="swapPasteOutputBtn" title="Paste mint from clipboard">
+                  <span class="swap-paste-ca-icon" aria-hidden="true"></span>
+                  Paste CA
+                </button>
+              </div>
+              <div class="swap-side-body">
+                <button type="button" class="swap-token-chip" id="swapOutputTokenBtn" aria-label="Output token">
+                  <span class="swap-token-chip-icon routing-token-dot routing-token-dot--bonk" id="swapOutputTokenIcon" aria-hidden="true"></span>
+                  <span class="swap-token-chip-symbol" id="swapOutputSymbol">BONK</span>
+                  <span class="swap-token-chip-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="swap-side-changes" id="swapBuyChanges" aria-live="polite"></div>
+                <div class="swap-out-readout" id="swapBuyAmountDisplay" data-empty="true">—</div>
+                <span class="swap-fiat" id="swapBuyFiat">—</span>
+              </div>
+              <input type="text" id="swapOutputMint" class="swap-mint-field" value="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" placeholder="Output mint address" autocomplete="off" spellcheck="false" title="Output mint" hidden />
+            </div>
+          </div>
+
+          <div class="swap-quote-slippage-row">
+            <label class="swap-quote-slippage-row__slippage">
+              <span class="swap-adv-label-row">
+                <span class="label-icon field-icon icon-scale swap-adv-label-icon" aria-hidden="true"></span>
+                <span>Slippage</span>
+              </span>
+              <span class="swap-toggle-field__suffix-wrap">
+                <input type="number" id="swapSlippage" min="0" step="0.05" value="5" title="Slippage percent" aria-label="Slippage percent" />
+                <span class="swap-toggle-field__suffix" aria-hidden="true">%</span>
+              </span>
+            </label>
+            <div class="swap-quote-slippage-row__toggles">
+              <div class="swap-quote-slippage-row__toggle">
+                <span class="swap-adv-label-row">
+                  <span class="label-icon field-icon icon-refresh swap-adv-label-icon" aria-hidden="true"></span>
+                  <span>Auto slippage</span>
+                </span>
+                <label class="swap-pill-switch" title="Let API pick slippage">
+                  <input type="checkbox" id="swapAutoSlippage" class="swap-pill-switch__input" />
+                  <span class="swap-pill-switch__track" aria-hidden="true"><span class="swap-pill-switch__thumb"></span></span>
+                </label>
+              </div>
+              <div class="swap-quote-slippage-row__toggle">
+                <span class="swap-adv-label-row">
+                  <span class="label-icon field-icon icon-zap swap-adv-label-icon" aria-hidden="true"></span>
+                  <span>Gasless</span>
+                </span>
+                <label class="swap-pill-switch" title="Vybe fee payer">
+                  <input type="checkbox" id="swapGasless" class="swap-pill-switch__input" />
+                  <span class="swap-pill-switch__track" aria-hidden="true"><span class="swap-pill-switch__thumb"></span></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="swap-build-toggles swap-quote-route-options">
+            <div class="swap-build-toggles-row swap-build-toggles-row--full">
+              <div class="swap-toggle-row swap-toggle-row--route-mode">
+                <div class="swap-toggle-row__text">
+                  <span class="swap-adv-label-row">
+                    <span class="label-icon field-icon icon-market swap-adv-label-icon" aria-hidden="true"></span>
+                    <span>Use a Specific Market &amp; Protocol (Instant Quote)</span>
+                  </span>
+                  <span class="swap-toggle-row__hint">Skips route lookup &amp; RPC discovery for a faster response</span>
+                </div>
+                <label class="swap-pill-switch" title="Quote and build against a specific market and DEX program — skips route discovery and enumeration for a quicker quote">
+                  <input type="checkbox" id="swapPinRoute" class="swap-pill-switch__input" />
+                  <span class="swap-pill-switch__track" aria-hidden="true"><span class="swap-pill-switch__thumb"></span></span>
+                </label>
+              </div>
+            </div>
+            <div class="swap-route-mode-slot">
+            <div id="swapRouteDiscoveryRow" class="swap-build-toggles-row swap-route-discovery-row">
+              <div class="swap-toggle-row swap-toggle-row--market-fetch">
+                <div class="swap-toggle-row__text">
+                  <span class="swap-adv-label-row">
+                    <span class="label-icon field-icon icon-market swap-adv-label-icon" aria-hidden="true"></span>
+                    <span>Market fetch</span>
+                  </span>
+                  <span class="swap-toggle-row__hint">Realtime stats</span>
+                </div>
+                <select id="swapMarketFetchMode" class="swap-protocol-select swap-toggle-field__input" aria-label="Market fetch mode" disabled title="Market fetch is locked to Full">
+                  <option value="full" selected>Full</option>
+                </select>
+              </div>
+              <div class="swap-toggle-row swap-toggle-row--enumerate-routes">
+                <div class="swap-toggle-row__text">
+                  <span class="swap-adv-label-row">
+                    <span class="label-icon field-icon icon-market swap-adv-label-icon" aria-hidden="true"></span>
+                    <span>Multiple Quotes</span>
+                  </span>
+                  <span class="swap-toggle-row__hint">Enumerate markets</span>
+                </div>
+                <label class="swap-pill-switch" title="Build all discovered routes (trades + RPC) instead of stopping at the first pool">
+                  <input type="checkbox" id="swapEnumerateRoutes" class="swap-pill-switch__input" checked />
+                  <span class="swap-pill-switch__track" aria-hidden="true"><span class="swap-pill-switch__thumb"></span></span>
+                </label>
+              </div>
+            </div>
+            <div id="swapRoutePinRow" class="swap-build-toggles-row swap-route-pin-row" hidden>
+              <div class="swap-toggle-row swap-toggle-row--pin-pool">
+                <div class="swap-toggle-row__text">
+                  <span class="swap-adv-label-row">
+                    <span class="label-icon field-icon icon-market swap-adv-label-icon" aria-hidden="true"></span>
+                    <span>Market</span>
+                  </span>
+                  <span class="swap-toggle-row__hint">Pool</span>
+                </div>
+                <input type="text" id="swapPoolAddress" class="swap-toggle-field__input swap-toggle-field__input--pin-pool" placeholder="Market address" autocomplete="off" spellcheck="false" aria-label="Market" />
+              </div>
+              <div class="swap-toggle-row swap-toggle-row--pin-protocol">
+                <div class="swap-toggle-row__text" id="swapProtocolText">
+                  <span class="swap-adv-label-row">
+                    <span class="label-icon field-icon icon-tag swap-adv-label-icon" aria-hidden="true"></span>
+                    <span>Program</span>
+                  </span>
+                  <span class="swap-toggle-row__hint">Protocol</span>
+                </div>
+                <div class="swap-protocol-picker" id="swapProtocolPicker">
+                  <select id="swapProtocol" class="swap-protocol-select swap-protocol-select--native" aria-label="Program" tabindex="-1">
+                    <option value="" disabled selected hidden>Select DEX</option>
+                    <option value="PUMPFUN">Pumpfun</option>
+                    <option value="PUMPSWAP">PumpSwap</option>
+                    <option value="RAYDIUMAMMV4">Raydium AMM v4</option>
+                    <option value="RAYDIUMCPMM">Raydium CPMM</option>
+                    <option value="RAYDIUMCLMM">Raydium CLMM</option>
+                    <option value="RAYDIUMLAUNCHLAB">Raydium LaunchLab</option>
+                    <option value="METEORADBC">Meteora DBC</option>
+                    <option value="METEORADAMM2">Meteora DAMM v2</option>
+                    <option value="METEORADLMM">Meteora DLMM</option>
+                    <option value="SANCTUM">Sanctum</option>
+                  </select>
+                  <button
+                    type="button"
+                    id="swapProtocolTrigger"
+                    class="swap-protocol-picker__trigger swap-toggle-field__input swap-toggle-field__input--pin-protocol"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-label="Program"
+                  >
+                    <span class="swap-protocol-picker__value">
+                      <span class="swap-protocol-picker__label">Select DEX</span>
+                    </span>
+                    <span class="swap-protocol-picker__chevron" aria-hidden="true"></span>
+                  </button>
+                  <ul class="swap-protocol-picker__menu" role="listbox" tabindex="-1" hidden></ul>
+                </div>
+              </div>
+              <input type="checkbox" id="swapEnablePoolAddress" class="swap-pin-route-sync-checkbox" hidden aria-hidden="true" tabindex="-1" />
+              <input type="checkbox" id="swapEnableProtocol" class="swap-pin-route-sync-checkbox" hidden aria-hidden="true" tabindex="-1" />
+            </div>
+            </div>
+          </div>
+
+          <details class="swap-advanced-details" id="swapAdvancedBuild">
+            <summary class="swap-advanced-details__summary">Advanced build options</summary>
+            <div class="swap-advanced-section" title="Options sent on Vybe POST /v4/trading/swap when building the transaction">
+              <p class="swap-advanced-hint" id="swapAdvancedBuildHint">Applied when you click <strong>Get quote</strong> or <strong>Build &amp; sign swap</strong>.</p>
+              <div class="swap-build-params">
+                <div class="swap-build-toggles">
+                  <div class="swap-build-toggles-row">
+                    <div class="swap-toggle-row swap-toggle-row--expandable swap-toggle-row--partner">
+                      <div class="swap-toggle-row__text">
+                        <span class="swap-adv-label-row">
+                          <span class="label-icon field-icon icon-link swap-adv-label-icon" aria-hidden="true"></span>
+                          <span>Partner</span>
+                        </span>
+                        <span class="swap-toggle-row__hint">Partner ID</span>
+                      </div>
+                      <div class="swap-toggle-row__controls">
+                        <div class="swap-toggle-row__field swap-toggle-row__field--partner" id="swapPartnerField" hidden>
+                          <input type="text" id="swapPartner" class="swap-toggle-field__input" placeholder="Partner ID" autocomplete="off" spellcheck="false" aria-label="Partner ID" />
+                        </div>
+                        <label class="swap-pill-switch" title="Send Partner ID on build">
+                          <input type="checkbox" id="swapEnablePartner" class="swap-pill-switch__input" />
+                          <span class="swap-pill-switch__track" aria-hidden="true"><span class="swap-pill-switch__thumb"></span></span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="swap-toggle-row swap-toggle-row--expandable swap-toggle-row--fee">
+                      <div class="swap-toggle-row__text">
+                        <span class="swap-adv-label-row">
+                          <span class="label-icon field-icon icon-dollar swap-adv-label-icon" aria-hidden="true"></span>
+                          <span>Service fee</span>
+                        </span>
+                        <span class="swap-toggle-row__hint">Fee % on build</span>
+                      </div>
+                      <div class="swap-toggle-row__controls">
+                        <div class="swap-toggle-row__field swap-toggle-row__field--fee" id="swapServiceFeeField" hidden>
+                          <span class="swap-toggle-field__suffix-wrap">
+                            <input type="number" id="swapServiceFee" class="swap-toggle-field__input" min="0" step="0.05" value="0" placeholder="0" title="e.g. 0 for no fee, 1 for 1%" aria-label="Service fee percent" />
+                            <span class="swap-toggle-field__suffix swap-toggle-field__suffix--service-fee" aria-hidden="true">% Service Fee</span>
+                          </span>
+                        </div>
+                        <label class="swap-pill-switch" title="Add service fee percent on build (requires Partner)">
+                          <input type="checkbox" id="swapEnableServiceFee" class="swap-pill-switch__input" disabled />
+                          <span class="swap-pill-switch__track" aria-hidden="true"><span class="swap-pill-switch__thumb"></span></span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          </div>
+
+          <div class="swap-action-buttons">
+            <button type="button" id="swapQuoteBtn" class="swap-action-btn swap-action-btn--primary" disabled>
+              <span class="swap-action-btn__icon swap-action-btn__icon--quote" aria-hidden="true"></span>
+              <span class="swap-action-btn__text">
+                <span class="swap-action-btn__label">Get quote</span>
+                <span class="swap-action-btn__hint">Fetch route &amp; pricing</span>
+              </span>
+              <span class="swap-action-btn__timer" id="swapQuoteBtnTimer" hidden aria-hidden="true">
+                <svg class="swap-action-btn__timer-svg" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle class="swap-action-btn__timer-track" cx="18" cy="18" r="15.9155" pathLength="100" />
+                  <circle class="swap-action-btn__timer-progress" cx="18" cy="18" r="15.9155" pathLength="100" />
+                </svg>
+                <span class="swap-action-btn__timer-label">5</span>
+              </span>
+            </button>
+            <button type="button" id="swapBuildBtn" class="swap-action-btn swap-action-btn--secondary" disabled>
+              <span class="swap-action-btn__icon swap-action-btn__icon--build" aria-hidden="true"></span>
+              <span class="swap-action-btn__text">
+                <span class="swap-action-btn__label">Build &amp; sign swap</span>
+                <span class="swap-action-btn__hint">Connect wallet &amp; sign</span>
+              </span>
+              <span class="swap-action-btn__timer" id="swapBuildBtnTimer" hidden aria-hidden="true">
+                <svg class="swap-action-btn__timer-svg" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle class="swap-action-btn__timer-track" cx="18" cy="18" r="15.9155" pathLength="100" />
+                  <circle class="swap-action-btn__timer-progress" cx="18" cy="18" r="15.9155" pathLength="100" />
+                </svg>
+                <span class="swap-action-btn__timer-label">5</span>
+              </span>
+            </button>
+          </div>
+          <p class="swap-quote-btn-debug meta" id="swapQuoteBtnDebug" hidden aria-live="polite"></p>
+
+          <div class="swap-widget-footer" id="swapWidgetFooter">
+            <div class="swap-stat-row">
+              <span class="swap-stat-label">Rate</span>
+              <span class="swap-stat-value" id="swapFooterRate">—</span>
+            </div>
+            <div class="swap-stat-row">
+              <span class="swap-stat-label">Price impact</span>
+              <span class="swap-stat-value" id="swapFooterImpact">—</span>
+            </div>
+            <div class="swap-stat-row">
+              <span class="swap-stat-label">Minimum received</span>
+              <span class="swap-stat-value" id="swapFooterMinOut">—</span>
+            </div>
+            <div class="swap-stat-row">
+              <span class="swap-stat-label">Max slippage</span>
+              <span class="swap-stat-value" id="swapFooterMaxSlippage">—</span>
+            </div>
+            <div class="swap-stat-row swap-stat-row--route">
+              <span class="swap-stat-label">Route</span>
+              <button type="button" class="swap-route-chip" id="swapRouteBtn" disabled aria-label="View route">
+                <span class="swap-route-chip-icon" aria-hidden="true"></span>
+                <span class="swap-route-chip-text">—</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="swapBuildResult" class="swap-build-result" hidden>
+            <h3 class="swap-build-title" id="swapBuildResultTitle">Transaction signature</h3>
+            <p class="meta" id="swapBuildResultMeta">Signed and sent via your browser wallet (Phantom simulates balance changes before you approve).</p>
+            <textarea id="swapTxBase64" readonly rows="3" class="swap-tx-textarea"></textarea>
+            <button type="button" id="swapCopyTxBtn" class="swap-ghost-btn">Copy base64</button>
+          </div>
+        </div>
+        </div>
+
+          <div class="swap-hero-col swap-hero-col--details">
+            <div class="swap-quote-details-panel" id="swapQuoteDetailsPanel">
+              <h3 class="swap-quote-details-title">Quote response &amp; route</h3>
+              <div class="swap-pair-cards" id="swapPairCards">
+                <div class="swap-pair-card swap-pair-card--sell" id="swapCardSell" aria-label="Sell token"></div>
+                <div class="swap-pair-card swap-pair-card--buy" id="swapCardBuy" aria-label="Buy token"></div>
+              </div>
+              <p class="swap-quote-details-empty" id="swapQuoteDetailsEmpty" hidden>
+                Get a quote to see Vybe <code>swap-quote</code> fields, the route diagram, and per-hop <code>swapInfo</code> details.
+              </p>
+              <div id="swapQuoteDetailsBody" class="swap-quote-details-body">
+                <div id="swapQuoteSummary" class="swap-quote-summary" aria-live="polite"></div>
+                <section class="swap-quote-details-routing-section">
+                  <h4 class="swap-quote-details-subtitle" id="swapQuoteRouteSubtitle">Route</h4>
+                  <div id="swapRouteOptions" class="swap-route-options" hidden></div>
+                  <div id="swapQuoteDetailsRouting" class="swap-quote-details-routing"></div>
+                  <div id="swapRouteOptionsWarning" class="swap-route-options-warning" hidden aria-hidden="true"></div>
+                </section>
+                <details class="swap-quote-details-collapsible" id="swapQuoteRoutePlanDetails" open>
+                  <summary class="swap-quote-details-collapsible__summary">Route plan steps</summary>
+                  <div id="swapQuoteDetailsRouteSteps" class="swap-quote-details-route-steps"></div>
+                </details>
+                <details class="swap-quote-details-collapsible">
+                  <summary class="swap-quote-details-collapsible__summary">Top-level API fields</summary>
+                  <div id="swapQuoteDetailsFields" class="swap-quote-details-fields"></div>
+                </details>
+                <details class="swap-quote-details-collapsible">
+                  <summary class="swap-quote-details-collapsible__summary">Raw Quote Response</summary>
+                  <pre id="swapRawQuoteResponse" class="swap-quote-pre swap-quote-raw-json">No quote response yet.</pre>
+                </details>
+                <details class="swap-quote-details-collapsible">
+                  <summary class="swap-quote-details-collapsible__summary">Raw Swap Response</summary>
+                  <pre id="swapRawSwapResponse" class="swap-quote-pre swap-quote-raw-json">Build a swap to see the raw swap response.</pre>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <dialog id="tokenPickerDialog" class="token-picker-dialog">
+      <div class="token-picker-shell">
+        <div class="token-picker-search-wrap">
+          <span class="token-picker-search-icon" aria-hidden="true"></span>
+          <input
+            type="search"
+            id="tokenPickerSearch"
+            class="token-picker-search"
+            placeholder='Search any token. Include " " for exact match.'
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="token-picker-esc" id="tokenPickerEsc" title="Close (Esc)">Esc</button>
+        </div>
+        <div class="token-picker-shortcuts" id="tokenPickerShortcuts"></div>
+        <div class="token-picker-tabs-row">
+          <div class="token-picker-tabs" role="tablist" aria-label="Token lists">
+            <button type="button" class="token-picker-tab" data-tab="top" role="tab">Top</button>
+            <button type="button" class="token-picker-tab token-picker-tab--active" data-tab="wallet" role="tab">Your tokens</button>
+            <button type="button" class="token-picker-tab" data-tab="recent" role="tab">Recent</button>
+          </div>
+          <button type="button" id="tokenPickerRefetchHoldings" class="token-picker-refetch-btn swap-action-btn swap-action-btn--primary" disabled>
+            <span class="swap-action-btn__text">
+              <span class="swap-action-btn__label">Refetch Holdings</span>
+            </span>
+            <span class="swap-action-btn__timer" id="tokenPickerRefetchHoldingsTimer" hidden aria-hidden="true">
+              <svg class="swap-action-btn__timer-svg" viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="swap-action-btn__timer-track" cx="18" cy="18" r="15.9155" pathLength="100" />
+                <circle class="swap-action-btn__timer-progress" cx="18" cy="18" r="15.9155" pathLength="100" />
+              </svg>
+              <span class="swap-action-btn__timer-label">15</span>
+            </span>
+          </button>
+        </div>
+        <section class="token-picker-wallet-balances" id="tokenPickerWalletBalances" hidden aria-label="Wallet token balances">
+          <div class="token-picker-wallet-balances-head">Your tokens</div>
+          <div class="token-picker-wallet-balances-list" id="tokenPickerWalletBalancesList"></div>
+        </section>
+        <div class="token-picker-list-wrap" hidden>
+          <div class="token-picker-list-head" id="tokenPickerListHead" hidden>All tokens</div>
+          <div class="token-picker-list" id="tokenPickerList" role="listbox"></div>
+        </div>
+        <p class="token-picker-status" id="tokenPickerStatus" aria-live="polite"></p>
+        <button type="button" class="token-picker-close-fab" id="tokenPickerClose" aria-label="Close token picker">×</button>
+      </div>
+    </dialog>
+
+    <dialog id="routingDialog" class="routing-dialog">
+      <div class="routing-dialog-shell">
+        <div class="routing-dialog-header">
+          <h2 class="routing-dialog-title" id="routingDialogTitle">Routing</h2>
+          <button type="button" class="routing-dialog-close" id="routingDialogClose" aria-label="Close routing">×</button>
+        </div>
+        <div id="routingDialogBody" class="routing-dialog-body"></div>
+      </div>
+    </dialog>
+
+    <dialog id="swapSignConfirmDialog" class="swap-sign-dialog">
+      <div class="swap-sign-dialog__shell">
+        <div class="routing-dialog-header">
+          <h2 class="routing-dialog-title">Confirm swap in wallet</h2>
+          <button type="button" class="routing-dialog-close" id="swapSignConfirmDismiss" aria-label="Close">×</button>
+        </div>
+        <div class="swap-sign-dialog__body">
+          <div class="swap-sign-dialog__main">
+            <p class="swap-sign-dialog__lead">
+              Review the amounts below. Your wallet will open automatically to sign; progress is shown underneath.
+            </p>
+            <div class="swap-sign-dialog__summary" id="swapSignConfirmSummary">—</div>
+            <div class="swap-sign-dialog__logs-shell">
+              <div class="swap-sign-dialog__logs" id="swapSignConfirmLogs" aria-live="polite" aria-relevant="additions"></div>
+            </div>
+            <div class="swap-sign-dialog__actions">
+              <button type="button" class="swap-sign-dialog__btn swap-sign-dialog__btn--secondary" id="swapSignConfirmCancel">Cancel</button>
+              <div class="swap-sign-dialog__txids" id="swapSignConfirmTxids" hidden></div>
+              <button type="button" class="swap-sign-dialog__btn swap-sign-dialog__btn--retry swap-sign-dialog__requote swap-sign-dialog__retry-action swap-sign-dialog__btn-with-icon" id="swapSignConfirmRefetchRetry" hidden>
+                <span class="swap-sign-dialog__btn-icon swap-sign-dialog__btn-icon--requote" aria-hidden="true"></span>
+                <span>Refetch &amp; Retry</span>
+              </button>
+            </div>
+          </div>
+          <aside id="swapSignConfirmRoutePanel" class="swap-sign-dialog__route" hidden>
+            <div class="swap-sign-dialog__route-section">
+              <h3 class="swap-sign-dialog__route-heading">Route</h3>
+              <div id="swapSignConfirmRouting" class="swap-sign-dialog__routing"></div>
+            </div>
+            <div class="swap-sign-dialog__route-section">
+              <h3 class="swap-sign-dialog__route-heading">Route plan steps</h3>
+              <div id="swapSignConfirmRouteSteps" class="swap-sign-dialog__route-steps"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="routeWarningConfirmDialog" class="swap-sign-dialog route-warning-confirm-dialog">
+      <div class="swap-sign-dialog__shell">
+        <div class="routing-dialog-header">
+          <h2 class="routing-dialog-title">Route warning</h2>
+          <button type="button" class="routing-dialog-close" id="routeWarningConfirmDismiss" aria-label="Close">×</button>
+        </div>
+        <p class="swap-sign-dialog__lead">
+          This market has a warning. Confirm if you still want to use it.
+        </p>
+        <div id="routeWarningConfirmMessage" class="swap-quote-simulation-warning swap-quote-simulation-warning--caution" role="status">
+          <span class="swap-quote-simulation-warning__icon" aria-hidden="true">⚠</span>
+          <span class="swap-quote-simulation-warning__text" id="routeWarningConfirmMessageText"></span>
+        </div>
+        <div class="swap-sign-dialog__actions">
+          <button type="button" class="swap-sign-dialog__btn swap-sign-dialog__btn--secondary" id="routeWarningConfirmCancel">Cancel</button>
+          <button type="button" class="swap-sign-dialog__btn swap-sign-dialog__btn--primary" id="routeWarningConfirmOk">Confirm</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "bs58": "https://esm.sh/bs58@4.0.1"
+        }
+      }
+    </script>
+    <script type="module">
+      import bs58 from 'bs58';
+      window.bs58 = bs58;
+    </script>
+    <script type="module" src="app.js?v=87"></script>
+  <script>
+/* vybe-attribution */
+(function () {
+  var SOURCE = 'swap-router';
+  var KEY = 'vybeDocsVisit';
+  function clientId() {
+    var m = document.cookie.match(/(?:^|; )_ga=GA\d+\.\d+\.([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function readVisit() {
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+  function writeVisit(v) {
+    try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {}
+    try {
+      document.cookie = 'vybe_touch=' + encodeURIComponent(JSON.stringify(v)) + '; Domain=.vybenetwork.com; Path=/; Max-Age=2592000; SameSite=Lax';
+    } catch (e) {}
+  }
+  function readCookie() {
+    var m = document.cookie.match(/(?:^|; )vybe_touch=([^;]+)/);
+    if (!m) return null;
+    try { return JSON.parse(decodeURIComponent(m[1])); } catch (e) { return null; }
+  }
+  function cleanPath(parts) {
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = String(parts[i] || '').trim();
+      if (!p) continue;
+      if (!out.length || out[out.length - 1] !== p) out.push(p);
+    }
+    return out.slice(0, 8);
+  }
+  function pathText(parts) {
+    return cleanPath(parts).join(' > ').slice(0, 200);
+  }
+  function parsePath(s) {
+    return cleanPath(String(s || '').split('>'));
+  }
+  function docsSlug(pathname) {
+    var m = String(pathname || '').match(/\/docs\/([a-z0-9-]+)\/?$/i);
+    return m ? m[1].toLowerCase() : '';
+  }
+  var HOPS = {
+    'token-stats': 1, 'historical-trades': 1, 'ohlc': 1, 'wallet-pnl': 1,
+    'top-holders': 1, 'top-traders': 1, 'swap-router': 1, 'wallet-balances': 1,
+    'defi-positions': 1, 'pyth': 1, 'docs': 1, 'vybe.fyi': 1,
+    'swap-api-readme': 1, 'token-metadata-api-readme': 1, 'ohlc-api-readme': 1,
+    'trades-api-readme': 1, 'trader-pnl-api-readme': 1, 'top-holders-api-readme': 1,
+    'top-traders-api-readme': 1, 'balances-api-readme': 1,
+    'defi-positions-api-readme': 1, 'pyth-api-readme': 1
+  };
+  function sourceChain(parts) {
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = String(parts[i] || '').trim();
+      var next = String(parts[i + 1] || '').trim();
+      if (!p || p === 'vybe.fyi') continue;
+      if (p === 'docs' && next && !HOPS[next]) continue;
+      if (!out.length || out[out.length - 1] !== p) out.push(p);
+    }
+    return out.join('/').slice(0, 200);
+  }
+  function capture() {
+    var q = new URLSearchParams(location.search);
+    var src = (q.get('utm_source') || '').toLowerCase();
+    var refHost = '';
+    var refPath = '';
+    try {
+      if (document.referrer) {
+        var ru = new URL(document.referrer);
+        refHost = ru.hostname;
+        refPath = ru.pathname || '';
+      }
+    } catch (e) {}
+    var stored = readVisit() || readCookie();
+    var fromDocs = src === 'docs' || src.indexOf('docs/') === 0 || refHost === 'docs.vybenetwork.com';
+    var hasParams = !!(src || q.get('utm_medium') || q.get('utm_campaign') || q.get('utm_content') || q.get('vybe_cid'));
+    if (!fromDocs && !hasParams) return stored;
+    var parts = src ? cleanPath(src.split('/')) : [];
+    if (!parts.length && fromDocs) parts = ['docs'];
+    if (!parts.length && stored && stored.utm_source) parts = cleanPath(String(stored.utm_source).split('/'));
+    var slug = fromDocs ? ((q.get('utm_content') || docsSlug(refPath) || '').toLowerCase()) : '';
+    if (slug) {
+      var at = parts.indexOf('docs');
+      if (at >= 0) parts.splice(at, 1, slug);
+      else if (parts.indexOf(slug) < 0) parts.unshift(slug);
+    }
+    if (parts[parts.length - 1] !== SOURCE) parts.push(SOURCE);
+    parts = cleanPath(parts);
+    var visit = {
+      utm_source: sourceChain(parts),
+      utm_medium: q.get('utm_medium') || (stored && stored.utm_medium) || 'referral',
+      utm_campaign: q.get('utm_campaign') || '',
+      utm_content: '',
+      vybe_cid: q.get('vybe_cid') || (stored && stored.vybe_cid) || '',
+      path: parts
+    };
+    writeVisit(visit);
+    return visit;
+  }
+  function remembered() {
+    return readVisit();
+  }
+  capture();
+  (function () {
+    try {
+      var u = new URL(location.href);
+      var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'vybe_cid', 'vybe_path'];
+      var changed = false;
+      for (var i = 0; i < keys.length; i++) {
+        if (!u.searchParams.has(keys[i])) continue;
+        u.searchParams.delete(keys[i]);
+        changed = true;
+      }
+      if (!changed) return;
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+  })();
+  // Saved straight into Supabase, so a click counts even when vybe.fyi never loads.
+  var CLICK_RPC = 'https://ocvmmkpmyzwdncpwngvm.supabase.co/rest/v1/rpc/record_web_click';
+  var SUPABASE_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jdm1ta3BteXp3ZG5jcHduZ3ZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTk0NzUzNDcsImV4cCI6MjAxNTA1MTM0N30.mNm6KoG-HkFD8JsRuidPK2wpGlhC47MEVp7rl4jPwEk';
+  function logClick(dest, current, cid) {
+    try {
+      fetch(CLICK_RPC, {
+        method: 'POST',
+        keepalive: true,
+        headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: 'Bearer ' + SUPABASE_PUBLIC_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          p_dest_path: dest,
+          p_utm_source: current ? current.utm_source : SOURCE,
+          p_utm_medium: current ? (current.utm_medium || 'referral') : 'referral',
+          p_utm_campaign: current ? (current.utm_campaign || 'api-key') : 'api-key',
+          p_utm_content: current ? (current.utm_content || '') : (location.pathname || '/'),
+          p_ga_client_id: cid || '',
+          p_referrer: location.origin + location.pathname
+        })
+      }).catch(function () {});
+    } catch (err) {}
+  }
+  function apply(u, current, hop) {
+    var parts = (current.path && current.path.length) ? current.path.slice() : cleanPath(String(current.utm_source || SOURCE).split('/'));
+    if (hop && hop !== 'vybe.fyi' && parts[parts.length - 1] !== hop) parts.push(hop);
+    parts = cleanPath(parts);
+    var source = sourceChain(parts);
+    current.path = parts;
+    current.utm_source = source;
+    current.utm_content = '';
+    if (hop === 'docs') writeVisit(current);
+    u.searchParams.set('utm_source', source || SOURCE);
+    u.searchParams.set('utm_medium', current.utm_medium || 'referral');
+    if (current.utm_campaign) u.searchParams.set('utm_campaign', current.utm_campaign);
+    else u.searchParams.delete('utm_campaign');
+    u.searchParams.delete('utm_content');
+    var cid = current.vybe_cid || clientId();
+    if (cid) {
+      u.searchParams.set('vybe_cid', cid);
+      if (!current.vybe_cid) {
+        current.vybe_cid = cid;
+        writeVisit(current);
+      }
+    }
+    u.searchParams.delete('vybe_path');
+    return {touch: '', cid: cid || ''};
+  }
+  function rewrite(a) {
+    var u;
+    try { u = new URL(a.href, location.href); } catch (e) { return; }
+    var current = remembered();
+    if (u.hostname === 'docs.vybenetwork.com') {
+      if (!current || !current.path || !current.path.length) return;
+      apply(u, current, 'docs');
+      a.href = u.toString();
+      return;
+    }
+    if (u.hostname !== 'vybe.fyi') return;
+    var path = u.pathname;
+    if (
+      path === '/tokens' || path.indexOf('/tokens/') === 0 ||
+      path === '/wallets' || path.indexOf('/wallets/') === 0 ||
+      path === '/wallet' || path.indexOf('/wallet/') === 0
+    ) return;
+    var dest = u.pathname + u.search;
+    if (current && current.path && current.path.length) {
+      apply(u, current, 'vybe.fyi');
+    } else {
+      if (!u.searchParams.get('utm_source')) {
+        u.searchParams.set('utm_source', SOURCE);
+        u.searchParams.set('utm_medium', 'referral');
+      }
+      u.searchParams.delete('utm_campaign');
+      u.searchParams.delete('utm_content');
+      u.searchParams.delete('vybe_path');
+      var cid = clientId();
+      if (cid && !u.searchParams.get('vybe_cid')) u.searchParams.set('vybe_cid', cid);
+    }
+    if (u.pathname !== path) return;
+    if (a.getAttribute('data-vybe-logged') !== '1') {
+      a.setAttribute('data-vybe-logged', '1');
+      logClick(dest, current && current.path && current.path.length ? current : null, u.searchParams.get('vybe_cid') || '');
+    }
+    a.href = u.toString();
+  }
+  function onEvent(e) {
+    var t = e.target;
+    var a = t && t.closest ? t.closest('a[href]') : null;
+    if (a) rewrite(a);
+  }
+  document.addEventListener('pointerdown', onEvent, true);
+  document.addEventListener('click', onEvent, true);
+})();
+</script>
+
+</body>
+</html>
+

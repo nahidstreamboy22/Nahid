@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://solana-swap-api.vybenetwork.com/sitemap.xml
+# LLM Information: https://solana-swap-api.vybenetwork.com/llms.txt
